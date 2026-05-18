@@ -1,0 +1,42 @@
+{% extends 'layouts/dashboard.html.twig' %}
+{% block title %}{{ title }}{% endblock %}
+{% block dashboard_mobile_title %}{{ title }}{% endblock %}
+{% block dashboard_brand %}Propriétaire{% endblock %}
+
+{% block dashboard_sidebar %}
+    <a href="{{ path('app_member_dashboard') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-700 hover:bg-brand-50 hover:text-primary transition-default">
+        <i class="fa-solid fa-arrow-left w-5 text-center"></i> Retour au tableau de bord
+    </a>
+{% endblock %}
+
+{% block dashboard_main %}
+    <header class="mb-8">
+        <h1 class="text-3xl font-bold tracking-tight text-slate-900">{{ title }}</h1>
+        <p class="text-slate-500 mt-2">Champs aérés, validation côté serveur et prévisualisation catalogue après publication admin.</p>
+    </header>
+
+    <div class="card-immo max-w-2xl p-8 lg:p-10 shadow-lg border-slate-100/90 hover:shadow-xl transition-default">
+        {{ form_start(form, { attr: { class: 'space-y-6' } }) }}
+        {{ form_row(form.titre) }}
+        {{ form_row(form.description) }}
+        <div class="grid sm:grid-cols-2 gap-5">
+            {{ form_row(form.prixParNuit) }}
+            {{ form_row(form.caution) }}
+        </div>
+        <div class="grid sm:grid-cols-2 gap-5">
+            {{ form_row(form.ville) }}
+            {{ form_row(form.type) }}
+        </div>
+        {{ form_row(form.adresse) }}
+        {{ form_row(form.surface) }}
+        {{ form_row(form.caracteristiques) }}
+        {{ form_row(form.photoUrl) }}
+        <div class="flex flex-col sm:flex-row gap-3 pt-4">
+            <button type="submit" class="btn-immo flex-1 gap-2">
+                <i class="fa-solid fa-floppy-disk"></i> Enregistrer
+            </button>
+            <a href="{{ path('app_member_dashboard') }}" class="btn btn-ghost rounded-xl flex-1 border border-slate-100">Annuler</a>
+        </div>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

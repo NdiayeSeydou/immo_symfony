@@ -1,0 +1,102 @@
+{% extends 'layouts/dashboard.html.twig' %}
+{% block title %}Espace propriétaire{% endblock %}
+{% block dashboard_mobile_title %}Propriétaire{% endblock %}
+{% block dashboard_brand %}Propriétaire{% endblock %}
+
+{% block dashboard_sidebar %}
+    <a href="{{ path('app_member_dashboard') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 bg-brand-50 text-primary font-semibold">
+        <i class="fa-solid fa-gauge-high w-5 text-center text-primary"></i> Tableau de bord
+    </a>
+    <a href="{{ path('app_member_bookings_manage') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-700 hover:bg-brand-50 hover:text-primary transition-default">
+        <i class="fa-solid fa-calendar-check w-5 text-center"></i> Réservations
+    </a>
+    <a href="{{ path('app_member_property_new') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-700 hover:bg-brand-50 hover:text-primary transition-default">
+        <i class="fa-solid fa-circle-plus w-5 text-center"></i> Nouvelle annonce
+    </a>
+    <a href="{{ path('app_property_catalog') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-700 hover:bg-brand-50 hover:text-primary transition-default">
+        <i class="fa-solid fa-magnifying-glass w-5 text-center"></i> Catalogue public
+    </a>
+{% endblock %}
+
+{% block dashboard_main %}
+    <header class="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+            <h1 class="text-3xl font-bold tracking-tight text-slate-900">Mes annonces</h1>
+            <p class="text-slate-500 mt-2">CRUD complet : création, édition, suppression. Les modifications repassent en validation si l’annonce était publiée.</p>
+        </div>
+        <a href="{{ path('app_member_property_new') }}" class="btn-immo gap-2 self-start sm:self-auto">
+            <i class="fa-solid fa-plus"></i> Nouvelle annonce
+        </a>
+    </header>
+
+    <div class="grid gap-10 lg:grid-cols-2">
+        <section class="card-immo p-6 lg:p-8 hover:shadow-lg transition-default">
+            <h2 class="font-bold text-lg text-slate-900 mb-6 flex items-center gap-2">
+                <i class="fa-solid fa-building text-primary"></i> Annonces
+            </h2>
+            <ul class="space-y-4">
+                {% for p in properties %}
+                    <li class="rounded-2xl border border-slate-100 p-4 hover:border-primary/25 hover:bg-brand-50/20 transition-default flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap gap-2 mb-1">
+                                {% if p.publicationStatus.value == 'published' %}
+                                    <span class="badge badge-success badge-sm border-0">Publiée</span>
+                                {% elseif p.publicationStatus.value == 'pending' %}
+                                    <span class="badge badge-warning badge-sm border-0">En attente</span>
+                                {% else %}
+                                    <span class="badge badge-error badge-sm border-0">Refusée</span>
+                                {% endif %}
+                            </div>
+                            <p class="font-semibold text-slate-800 truncate">{{ p.titre }}</p>
+                            <p class="text-sm text-slate-500">{{ p.ville }} · {{ p.prixParNuit }} €/nuit</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2 shrink-0">
+                            <a href="{{ path('app_member_property_edit', { id: p.id }) }}" class="btn btn-sm btn-ghost rounded-xl text-primary font-semibold gap-1">
+                                <i class="fa-solid fa-pen"></i> Modifier
+                            </a>
+                            <a href="{{ path('app_property_show', { id: p.id }) }}" class="btn btn-sm btn-ghost rounded-xl gap-1 text-slate-600">
+                                <i class="fa-solid fa-eye"></i> Aperçu
+                            </a>
+                            <form method="post" action="{{ path('app_member_property_delete', { id: p.id }) }}" class="inline" onsubmit="return confirm('Supprimer cette annonce ?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete_property_' ~ p.id) }}">
+                                <button type="submit" class="btn btn-sm btn-outline btn-error rounded-xl border-red-100 gap-1">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </li>
+                {% else %}
+                    <li class="text-slate-500 text-sm">Aucune annonce pour l’instant.</li>
+                {% endfor %}
+            </ul>
+        </section>
+
+        <section class="card-immo p-6 lg:p-8 hover:shadow-lg transition-default">
+            <div class="flex items-center justify-between gap-4 mb-6">
+                <h2 class="font-bold text-lg text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-calendar-check text-primary"></i> Aperçu réservations
+                </h2>
+                <a href="{{ path('app_member_bookings_manage') }}" class="btn btn-sm btn-ghost rounded-xl text-primary font-semibold gap-1">
+                    Tout voir <i class="fa-solid fa-arrow-right text-xs"></i>
+                </a>
+            </div>
+            <ul class="space-y-3">
+                {% for b in bookings|slice(0, 6) %}
+                    <li class="rounded-xl border border-slate-100 px-4 py-3 hover:bg-slate-50/80 transition-default">
+                        <p class="font-semibold text-slate-800 text-sm">{{ b.property.titre }}</p>
+                        <p class="text-xs text-slate-500">
+                            {{ b.tenant.nom }} · {{ b.dateDebut|date('d/m/Y') }} → {{ b.dateFin|date('d/m/Y') }}
+                            {% if b.status.value == 'pending' %}
+                                <span class="badge badge-warning badge-sm ml-1">Attente</span>
+                            {% elseif b.status.value == 'confirmed' %}
+                                <span class="badge badge-success badge-sm ml-1">OK</span>
+                            {% endif %}
+                        </p>
+                    </li>
+                {% else %}
+                    <li class="text-slate-500 text-sm">Aucune réservation sur vos biens.</li>
+                {% endfor %}
+            </ul>
+        </section>
+    </div>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends 'layouts/dashboard.html.twig' %}
+{% block title %}Administration{% endblock %}
+{% block dashboard_mobile_title %}Administration{% endblock %}
+{% block dashboard_brand %}Administration{% endblock %}
+
+{% block dashboard_sidebar %}
+    <a href="{{ path('app_admin_dashboard') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 bg-brand-50 text-primary font-semibold">
+        <i class="fa-solid fa-gauge-high w-5 text-center text-primary"></i> Vue d’ensemble
+    </a>
+    <a href="{{ path('app_admin_properties') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-700 hover:bg-brand-50 hover:text-primary transition-default">
+        <i class="fa-solid fa-building w-5 text-center"></i> Modération annonces
+    </a>
+    <a href="{{ path('app_admin_bookings') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-700 hover:bg-brand-50 hover:text-primary transition-default">
+        <i class="fa-solid fa-calendar-days w-5 text-center"></i> Modération réservations
+    </a>
+    <a href="{{ path('app_property_catalog') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-700 hover:bg-brand-50 hover:text-primary transition-default">
+        <i class="fa-solid fa-city w-5 text-center"></i> Catalogue public
+    </a>
+    <a href="{{ path('app_home') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-700 hover:bg-brand-50 hover:text-primary transition-default">
+        <i class="fa-solid fa-house w-5 text-center"></i> Site vitrine
+    </a>
+{% endblock %}
+
+{% block dashboard_main %}
+    <header class="mb-10">
+        <h1 class="text-3xl font-bold tracking-tight text-slate-900">Vue d’ensemble</h1>
+        <p class="text-slate-500 mt-2">Indicateurs globaux et derniers comptes créés.</p>
+    </header>
+
+    <div class="grid gap-6 sm:grid-cols-3 mb-12">
+        <div class="card-immo p-6 flex flex-col gap-2 border-l-4 border-l-primary">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Utilisateurs</p>
+            <p class="text-4xl font-bold text-slate-900">{{ userCount }}</p>
+            <p class="text-sm text-slate-500">Comptes enregistrés</p>
+        </div>
+        <div class="card-immo p-6 flex flex-col gap-2 border-l-4 border-l-secondary">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Biens</p>
+            <p class="text-4xl font-bold text-slate-900">{{ propertyCount }}</p>
+            <p class="text-sm text-slate-500">Annonces publiées</p>
+        </div>
+        <div class="card-immo p-6 flex flex-col gap-2 border-l-4 border-l-accent">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Locations</p>
+            <p class="text-4xl font-bold text-slate-900">{{ bookingCount }}</p>
+            <p class="text-sm text-slate-500">Contrats actifs ou passés</p>
+        </div>
+    </div>
+
+    <div class="grid gap-6 sm:grid-cols-2 mb-12">
+        <a href="{{ path('app_admin_properties') }}" class="card-immo p-8 flex flex-col gap-3 hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300 border-primary/10 group">
+            <div class="h-12 w-12 rounded-2xl bg-brand-50 text-primary flex items-center justify-center text-xl group-hover:scale-105 transition-default">
+                <i class="fa-solid fa-building-circle-check"></i>
+            </div>
+            <h2 class="text-lg font-bold text-slate-900">Modération des annonces</h2>
+            <p class="text-sm text-slate-500">Valider, refuser ou supprimer les biens soumis par les membres.</p>
+            <span class="text-primary font-semibold text-sm mt-auto flex items-center gap-2">Ouvrir <i class="fa-solid fa-arrow-right text-xs"></i></span>
+        </a>
+        <a href="{{ path('app_admin_bookings') }}" class="card-immo p-8 flex flex-col gap-3 hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300 border-primary/10 group">
+            <div class="h-12 w-12 rounded-2xl bg-brand-50 text-primary flex items-center justify-center text-xl group-hover:scale-105 transition-default">
+                <i class="fa-solid fa-calendar-check"></i>
+            </div>
+            <h2 class="text-lg font-bold text-slate-900">Modération des réservations</h2>
+            <p class="text-sm text-slate-500">Confirmer les séjours, refuser les conflits ou supprimer une demande.</p>
+            <span class="text-primary font-semibold text-sm mt-auto flex items-center gap-2">Ouvrir <i class="fa-solid fa-arrow-right text-xs"></i></span>
+        </a>
+    </div>
+
+    <section class="card-immo overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+            <h2 class="font-bold text-lg text-slate-900">Utilisateurs récents</h2>
+            <span class="text-xs font-medium text-slate-400">12 derniers</span>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="table">
+                <thead class="bg-slate-50/80 text-slate-500 text-xs uppercase tracking-wide">
+                <tr>
+                    <th>Email</th>
+                    <th>Nom</th>
+                    <th>Rôles</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for u in users %}
+                    <tr class="hover:bg-brand-50/40 transition-default">
+                        <td class="font-medium text-slate-800">{{ u.email }}</td>
+                        <td>{{ u.nom }}</td>
+                        <td>
+                            {% for role in u.roles %}
+                                {% if role != 'ROLE_USER' %}
+                                    <span class="badge badge-outline badge-sm border-slate-200 mr-1">{{ role }}</span>
+                                {% endif %}
+                            {% endfor %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

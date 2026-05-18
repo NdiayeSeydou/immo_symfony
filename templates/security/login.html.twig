@@ -1,0 +1,50 @@
+{% extends 'base.html.twig' %}
+{% block title %}Connexion{% endblock %}
+
+{% block body %}
+    <div class="min-h-[calc(100vh-5rem)] grid place-items-center px-4 py-12 bg-gradient-to-b from-brand-50/40 via-white to-white">
+        <div class="card-immo w-full max-w-md p-8 sm:p-10 shadow-lg border-slate-100/90">
+            <div class="text-center space-y-3 mb-8">
+                <div class="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-white text-2xl shadow-soft">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                </div>
+                <h1 class="text-2xl font-bold tracking-tight text-slate-900">Connexion</h1>
+                <p class="text-slate-500 text-sm">Accédez à votre espace Immo en toute sécurité.</p>
+            </div>
+
+            {% if error %}
+                <div role="alert" class="alert alert-error mb-6 rounded-xl text-sm">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <span>{{ error.messageKey|trans(error.messageData, 'security') }}</span>
+                </div>
+            {% endif %}
+
+            <form method="post" action="{{ path('app_login') }}" class="space-y-5">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+                <label class="form-control w-full">
+                    <span class="label-text font-medium text-slate-700 mb-1">Email</span>
+                    <input type="email" value="{{ last_username }}" name="_username" id="username" autocomplete="email" required autofocus
+                           class="input input-bordered w-full rounded-xl border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/20 transition-default"
+                           placeholder="vous@exemple.com">
+                </label>
+
+                <label class="form-control w-full">
+                    <span class="label-text font-medium text-slate-700 mb-1">Mot de passe</span>
+                    <input type="password" name="_password" id="password" autocomplete="current-password" required
+                           class="input input-bordered w-full rounded-xl border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/20 transition-default"
+                           placeholder="••••••••">
+                </label>
+
+                <button type="submit" class="btn btn-primary btn-block rounded-xl shadow-soft font-semibold text-base h-12 transition-default hover:shadow-lg">
+                    Se connecter
+                </button>
+            </form>
+
+            <p class="text-center text-sm text-slate-500 mt-8">
+                Pas encore de compte ?
+                <a href="{{ path('app_register') }}" class="link link-primary font-semibold">Inscription</a>
+            </p>
+        </div>
+    </div>
+{% endblock %}

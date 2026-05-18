@@ -1,0 +1,50 @@
+<header class="sticky top-0 z-50 border-b border-slate-100/90 bg-white/90 backdrop-blur-md shadow-sm">
+    <div class="navbar max-w-7xl mx-auto px-4 lg:px-8 min-h-[4rem]">
+        <div class="navbar-start gap-2">
+            <a href="{{ path('app_home') }}" class="btn btn-ghost text-xl font-bold tracking-tight text-primary gap-2 rounded-xl hover:bg-brand-50 transition-default">
+                <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-white shadow-soft text-sm">I</span>
+                Immo
+            </a>
+        </div>
+        <div class="navbar-center hidden lg:flex">
+            <ul class="menu menu-horizontal gap-1 rounded-xl bg-slate-50/80 px-2 py-1">
+                <li><a href="{{ path('app_home') }}" class="rounded-lg font-medium hover:bg-white hover:shadow-sm transition-default">Accueil</a></li>
+                <li><a href="{{ path('app_property_catalog') }}" class="rounded-lg font-medium hover:bg-white hover:shadow-sm transition-default">Biens</a></li>
+            </ul>
+        </div>
+        <div class="navbar-end gap-2">
+            {% if app.user %}
+                {% if is_granted('ROLE_ADMIN') %}
+                    <a href="{{ path('app_admin_dashboard') }}" class="btn btn-ghost rounded-xl hidden sm:inline-flex font-medium">Admin</a>
+                {% endif %}
+                {% if is_granted('ROLE_MEMBER') %}
+                    <a href="{{ path('app_member_dashboard') }}" class="btn btn-ghost rounded-xl hidden sm:inline-flex font-medium">Espace propriétaire</a>
+                {% endif %}
+                {% if is_granted('ROLE_CLIENT') %}
+                    <a href="{{ path('app_client_dashboard') }}" class="btn btn-ghost rounded-xl hidden sm:inline-flex font-medium">Mon espace</a>
+                {% endif %}
+                <div class="dropdown dropdown-end">
+                    <div tabindex="0" role="button" class="btn btn-ghost rounded-xl gap-2 border border-slate-100 bg-white shadow-sm hover:shadow-md transition-default">
+                        <span class="hidden sm:inline max-w-[10rem] truncate font-medium">{{ app.user.nom }}</span>
+                        <i class="fa-solid fa-chevron-down text-slate-400 text-xs"></i>
+                    </div>
+                    <ul tabindex="0" class="dropdown-content z-[60] menu p-3 shadow-soft card-immo w-56 mt-2">
+                        {% if is_granted('ROLE_ADMIN') %}
+                            <li><a href="{{ path('app_admin_dashboard') }}"><i class="fa-solid fa-gauge-high w-5"></i> Dashboard admin</a></li>
+                        {% endif %}
+                        {% if is_granted('ROLE_MEMBER') %}
+                            <li><a href="{{ path('app_member_dashboard') }}"><i class="fa-solid fa-building w-5"></i> Mes annonces</a></li>
+                        {% endif %}
+                        {% if is_granted('ROLE_CLIENT') %}
+                            <li><a href="{{ path('app_client_dashboard') }}"><i class="fa-solid fa-heart w-5"></i> Tableau de bord</a></li>
+                        {% endif %}
+                        <li><a href="{{ path('app_logout') }}"><i class="fa-solid fa-right-from-bracket w-5"></i> Déconnexion</a></li>
+                    </ul>
+                </div>
+            {% else %}
+                <a href="{{ path('app_login') }}" class="btn btn-ghost rounded-xl font-medium">Connexion</a>
+                <a href="{{ path('app_register') }}" class="btn btn-primary rounded-xl shadow-soft font-semibold px-6">Inscription</a>
+            {% endif %}
+        </div>
+    </div>
+</header>

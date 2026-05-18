@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+{% block body %}
+    <div class="drawer lg:drawer-open min-h-[calc(100vh-5rem)] bg-gradient-to-b from-slate-50 to-white">
+        <input id="dashboard-drawer" type="checkbox" class="drawer-toggle"/>
+        <div class="drawer-content flex flex-col">
+            <div class="flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-100 bg-white/95 lg:hidden sticky top-0 z-30">
+                <label for="dashboard-drawer" class="btn btn-square btn-ghost btn-sm rounded-xl" aria-label="Ouvrir le menu">
+                    <i class="fa-solid fa-bars text-lg"></i>
+                </label>
+                <span class="text-sm font-semibold text-slate-600 truncate">{% block dashboard_mobile_title %}Immo{% endblock %}</span>
+            </div>
+            <div class="flex-1 p-6 lg:p-10 max-w-6xl mx-auto w-full">
+                {% block dashboard_main %}{% endblock %}
+            </div>
+        </div>
+        <div class="drawer-side z-40">
+            <label for="dashboard-drawer" aria-label="Fermer le menu" class="drawer-overlay"></label>
+            <aside class="min-h-full w-72 max-w-[85vw] bg-white border-r border-slate-100 p-6 flex flex-col gap-8 shadow-soft lg:shadow-none">
+                <div class="flex items-center gap-3">
+                    <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-white font-bold shadow-soft">I</span>
+                    <div>
+                        <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Immo</p>
+                        <p class="font-bold text-slate-800 leading-tight">{% block dashboard_brand %}{% endblock %}</p>
+                    </div>
+                </div>
+                <nav class="flex flex-col gap-1 text-sm font-medium">
+                    {% block dashboard_sidebar %}{% endblock %}
+                </nav>
+                <div class="mt-auto pt-6 border-t border-slate-100 text-xs text-slate-400">
+                    Connecté en tant que <span class="font-semibold text-slate-600">{{ app.user.userIdentifier }}</span>
+                </div>
+            </aside>
+        </div>
+    </div>
+{% endblock %}

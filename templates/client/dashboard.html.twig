@@ -1,0 +1,61 @@
+{% extends 'layouts/dashboard.html.twig' %}
+{% block title %}Espace locataire{% endblock %}
+{% block dashboard_mobile_title %}Locataire{% endblock %}
+{% block dashboard_brand %}Locataire{% endblock %}
+
+{% block dashboard_sidebar %}
+    <a href="{{ path('app_client_dashboard') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-700 hover:bg-brand-50 hover:text-primary transition-default">
+        <i class="fa-solid fa-gauge-high w-5 text-center text-primary"></i> Accueil
+    </a>
+    <a href="{{ path('app_property_catalog') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-700 hover:bg-brand-50 hover:text-primary transition-default">
+        <i class="fa-solid fa-magnifying-glass w-5 text-center"></i> Recherche
+    </a>
+    <a href="{{ path('app_client_favorites') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-700 hover:bg-brand-50 hover:text-primary transition-default">
+        <i class="fa-solid fa-heart w-5 text-center"></i> Favoris
+    </a>
+    <a href="{{ path('app_client_reservations') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-700 hover:bg-brand-50 hover:text-primary transition-default">
+        <i class="fa-solid fa-key w-5 text-center"></i> Mes réservations
+    </a>
+{% endblock %}
+
+{% block dashboard_main %}
+    <header class="mb-10">
+        <h1 class="text-3xl font-bold tracking-tight text-slate-900">Bonjour, {{ app.user.nom }}</h1>
+        <p class="text-slate-500 mt-2">Retrouvez vos favoris et le suivi de vos locations depuis ce tableau de bord.</p>
+    </header>
+
+    <div class="grid gap-6 sm:grid-cols-2">
+        <a href="{{ path('app_property_catalog') }}" class="card-immo p-8 flex flex-col gap-4 hover:shadow-lg transition-default group">
+            <div class="h-12 w-12 rounded-2xl bg-brand-50 text-primary flex items-center justify-center text-xl group-hover:scale-105 transition-default">
+                <i class="fa-solid fa-magnifying-glass-location"></i>
+            </div>
+            <div>
+                <h2 class="text-xl font-bold text-slate-900">Parcourir les biens</h2>
+                <p class="text-slate-500 text-sm mt-1">Catalogue vérifié : photos, prix à la nuit et fiches détaillées.</p>
+            </div>
+            <span class="text-primary font-semibold text-sm flex items-center gap-2 mt-auto">
+                Ouvrir <i class="fa-solid fa-arrow-right text-xs"></i>
+            </span>
+        </a>
+        <div class="card-immo p-8 flex flex-col gap-6">
+            <div class="flex justify-between items-start gap-4">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Favoris</p>
+                    <p class="text-4xl font-bold text-slate-900">{{ favoriteCount }}</p>
+                </div>
+                <div class="h-12 w-12 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-heart"></i>
+                </div>
+            </div>
+            <div class="flex justify-between items-start gap-4">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Réservations</p>
+                    <p class="text-4xl font-bold text-slate-900">{{ bookingCount }}</p>
+                </div>
+                <div class="h-12 w-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-file-contract"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

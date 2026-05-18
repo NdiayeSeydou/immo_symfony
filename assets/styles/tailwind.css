@@ -1,0 +1,19 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer utilities {
+  .transition-default {
+    @apply transition-all duration-200 ease-out;
+  }
+
+  .btn-immo {
+    @apply btn btn-primary rounded-xl shadow-soft font-semibold tracking-tight transition-default hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0;
+  }
+
+  .card-immo {
+    @apply bg-base-100 rounded-2xl border border-slate-100/80 shadow-soft;
+  }
+}

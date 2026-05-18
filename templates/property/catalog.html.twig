@@ -1,0 +1,66 @@
+{% extends 'base.html.twig' %}
+{% block title %}Biens à louer{% endblock %}
+
+{% block body %}
+    <main class="max-w-7xl mx-auto px-4 lg:px-8 py-12 lg:py-16">
+        <header class="mb-12 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+                <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">Catalogue</h1>
+                <p class="text-slate-500 mt-2 max-w-xl">Annonces vérifiées par notre équipe. Cliquez sur une carte pour la fiche détaillée et les réservations.</p>
+            </div>
+            {% if is_granted('ROLE_CLIENT') %}
+                <a href="{{ path('app_client_favorites') }}" class="btn btn-outline btn-primary rounded-xl gap-2 self-start sm:self-auto shadow-sm hover:shadow-md transition-default">
+                    <i class="fa-solid fa-heart"></i> Mes favoris
+                </a>
+            {% endif %}
+        </header>
+
+        <div class="grid gap-8 sm:grid-cols-2 xl:grid-cols-3">
+            {% for property in properties %}
+                <article class="card-immo overflow-hidden flex flex-col group hover:shadow-xl hover:-translate-y-1 transition-all duration-300 border-slate-100/90">
+                    <a href="{{ path('app_property_show', { id: property.id }) }}" class="block relative aspect-[5/3] bg-slate-100 overflow-hidden">
+                        {% if property.image %}
+                            <img src="{{ property.image.photo }}" alt="" class="h-full w-full object-cover group-hover:scale-105 transition-transform duration-700" loading="lazy">
+                        {% else %}
+                            <div class="flex h-full w-full items-center justify-center text-slate-300 text-4xl">
+                                <i class="fa-regular fa-image"></i>
+                            </div>
+                        {% endif %}
+                        <span class="absolute top-3 left-3 badge badge-primary border-0 shadow-md font-semibold">{{ property.type }}</span>
+                    </a>
+                    <div class="p-6 flex flex-col gap-4 flex-1">
+                        <div>
+                            <h2 class="font-bold text-lg text-slate-900 leading-snug group-hover:text-primary transition-colors">
+                                <a href="{{ path('app_property_show', { id: property.id }) }}">{{ property.titre }}</a>
+                            </h2>
+                            <p class="text-sm text-slate-500 mt-1 flex items-center gap-1">
+                                <i class="fa-solid fa-location-dot text-primary text-xs"></i>{{ property.ville }} · {{ property.surface }} m²
+                            </p>
+                        </div>
+                        <div class="flex items-baseline justify-between gap-4 mt-auto pt-2 border-t border-slate-100">
+                            <div>
+                                <p class="text-xs uppercase tracking-wide text-slate-400 font-semibold">À partir de</p>
+                                <p class="text-2xl font-bold text-primary">{{ property.prixParNuit }} €<span class="text-sm font-medium text-slate-400">/nuit</span></p>
+                            </div>
+                            <a href="{{ path('app_property_show', { id: property.id }) }}" class="btn btn-sm btn-ghost text-primary font-semibold rounded-xl gap-1 hover:bg-brand-50 transition-default">
+                                Fiche <i class="fa-solid fa-arrow-right text-xs"></i>
+                            </a>
+                        </div>
+                        {% if is_granted('ROLE_CLIENT') %}
+                            <form method="post" action="{{ path('app_client_favorite_toggle', { id: property.id }) }}" class="w-full">
+                                <input type="hidden" name="_token" value="{{ csrf_token('favorite_toggle_' ~ property.id) }}">
+                                <input type="hidden" name="_target" value="{{ app.request.requestUri }}">
+                                <button type="submit" class="btn btn-block rounded-xl gap-2 {% if favoritedIds[property.id] is defined %}btn-secondary text-white{% else %}btn-outline border-slate-200 hover:border-primary hover:bg-brand-50{% endif %} transition-default">
+                                    <i class="fa-solid fa-heart"></i>
+                                    {% if favoritedIds[property.id] is defined %}Retirer des favoris{% else %}Ajouter aux favoris{% endif %}
+                                </button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </article>
+            {% else %}
+                <p class="text-slate-500 col-span-full text-center py-16">Aucun bien publié pour le moment.</p>
+            {% endfor %}
+        </div>
+    </main>
+{% endblock %}

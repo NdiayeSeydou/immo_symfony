@@ -1,0 +1,97 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ property.titre }}{% endblock %}
+
+{% block body %}
+    <article class="max-w-5xl mx-auto px-4 lg:px-8 py-10 lg:py-14">
+        <nav class="text-sm breadcrumbs mb-8 text-slate-500">
+            <ul>
+                <li><a href="{{ path('app_property_catalog') }}" class="hover:text-primary transition-default">Catalogue</a></li>
+                <li class="text-slate-800 font-medium truncate max-w-[14rem] sm:max-w-none">{{ property.titre }}</li>
+            </ul>
+        </nav>
+
+        <div class="grid gap-10 lg:grid-cols-2 lg:gap-14 items-start">
+            <div class="space-y-6">
+                <div class="relative aspect-[16/10] rounded-3xl overflow-hidden bg-slate-100 shadow-soft group">
+                    {% if property.image %}
+                        <img src="{{ property.image.photo }}" alt="" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy">
+                    {% else %}
+                        <div class="flex h-full w-full items-center justify-center text-slate-300 text-5xl">
+                            <i class="fa-regular fa-image"></i>
+                        </div>
+                    {% endif %}
+                    <span class="absolute top-4 left-4 badge badge-primary border-0 shadow-md font-semibold">{{ property.type }}</span>
+                </div>
+                <div class="card-immo p-6 lg:p-8 hover:shadow-lg transition-default">
+                    <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight leading-tight">{{ property.titre }}</h1>
+                    <p class="flex items-center gap-2 text-slate-500 mt-3 text-sm">
+                        <i class="fa-solid fa-location-dot text-primary"></i>
+                        {{ property.ville }} — {{ property.adresse }}
+                    </p>
+                    <p class="mt-6 text-slate-600 leading-relaxed whitespace-pre-line">{{ property.description }}</p>
+                    {% if property.caracteristiques %}
+                        <div class="mt-8 pt-6 border-t border-slate-100">
+                            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-3">Caractéristiques</h2>
+                            <ul class="grid sm:grid-cols-2 gap-2 text-sm text-slate-700">
+                                {% for line in property.caracteristiques|split('\n') %}
+                                    {% if line|trim != '' %}
+                                        <li class="flex gap-2 items-start rounded-lg bg-brand-50/60 px-3 py-2 border border-brand-100/50">
+                                            <i class="fa-solid fa-check text-primary mt-0.5"></i>
+                                            <span>{{ line|trim }}</span>
+                                        </li>
+                                    {% endif %}
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <aside class="space-y-8 lg:sticky lg:top-28">
+                <div class="card-immo p-8 shadow-lg border-slate-100/90 hover:shadow-xl transition-default">
+                    <div class="flex items-end justify-between gap-4">
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">À partir de</p>
+                            <p class="text-4xl font-bold text-primary">{{ property.prixParNuit }} €<span class="text-lg font-semibold text-slate-400"> / nuit</span></p>
+                        </div>
+                        <div class="text-right text-sm text-slate-500">
+                            <p><i class="fa-solid fa-ruler-combined mr-1 text-primary"></i>{{ property.surface }} m²</p>
+                            <p class="mt-1"><i class="fa-solid fa-shield-halved mr-1 text-primary"></i>Caution {{ property.caution }} €</p>
+                        </div>
+                    </div>
+                </div>
+
+                {% if bookingForm %}
+                    <div class="card-immo p-8 border-primary/10 shadow-soft hover:shadow-lg transition-default">
+                        <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2 mb-2">
+                            <i class="fa-regular fa-calendar-check text-primary"></i> Réserver
+                        </h2>
+                        <p class="text-sm text-slate-500 mb-6">Choisissez vos dates. La réservation sera <strong>en attente</strong> jusqu’à validation par l’administrateur.</p>
+                        {{ form_start(bookingForm, { attr: { class: 'space-y-5' } }) }}
+                        {{ form_row(bookingForm.dateDebut) }}
+                        {{ form_row(bookingForm.dateFin) }}
+                        <button type="submit" class="btn btn-primary btn-block rounded-xl shadow-soft font-semibold gap-2 h-12 mt-2 hover:-translate-y-0.5 active:translate-y-0 transition-default">
+                            <i class="fa-solid fa-paper-plane"></i> Envoyer la demande
+                        </button>
+                        {{ form_end(bookingForm) }}
+                    </div>
+                {% elseif app.user and property.owner and app.user.id == property.owner.id %}
+                    <div role="alert" class="alert alert-info rounded-2xl border border-sky-100 shadow-sm">
+                        <i class="fa-solid fa-pen-ruler"></i>
+                        <span class="text-sm">Brouillon / modération : cette fiche n’est pas encore réservable publiquement.</span>
+                    </div>
+                {% elseif is_granted('ROLE_ADMIN') %}
+                    <div role="alert" class="alert alert-info rounded-2xl border border-sky-100">
+                        <i class="fa-solid fa-user-shield"></i>
+                        <span class="text-sm">Aperçu admin — publication catalogue : {{ property.publicationStatus.value }}.</span>
+                    </div>
+                {% else %}
+                    <div class="card-immo p-8 text-center text-slate-600 text-sm">
+                        <i class="fa-solid fa-user-lock text-2xl text-primary mb-3 block"></i>
+                        <a href="{{ path('app_login') }}" class="link link-primary font-semibold">Connectez-vous</a> en tant que locataire pour réserver ce bien.
+                    </div>
+                {% endif %}
+            </aside>
+        </div>
+    </article>
+{% endblock %}

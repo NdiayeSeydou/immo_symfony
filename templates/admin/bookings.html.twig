@@ -1,0 +1,77 @@
+{% extends 'layouts/dashboard.html.twig' %}
+{% block title %}Modération réservations{% endblock %}
+{% block dashboard_mobile_title %}Réservations{% endblock %}
+{% block dashboard_brand %}Administration{% endblock %}
+
+{% block dashboard_sidebar %}
+    <a href="{{ path('app_admin_dashboard') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-700 hover:bg-brand-50 hover:text-primary transition-default">
+        <i class="fa-solid fa-gauge-high w-5 text-center text-primary"></i> Vue d’ensemble
+    </a>
+    <a href="{{ path('app_admin_properties') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-700 hover:bg-brand-50 hover:text-primary transition-default">
+        <i class="fa-solid fa-building w-5 text-center"></i> Annonces
+    </a>
+    <a href="{{ path('app_admin_bookings') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 bg-brand-50 text-primary font-semibold">
+        <i class="fa-solid fa-calendar-days w-5 text-center"></i> Réservations
+    </a>
+{% endblock %}
+
+{% block dashboard_main %}
+    <header class="mb-10">
+        <h1 class="text-3xl font-bold tracking-tight text-slate-900">Réservations</h1>
+        <p class="text-slate-500 mt-2">Confirmez ou refusez les demandes, ou supprimez une réservation.</p>
+    </header>
+
+    <div class="space-y-4">
+        {% for b in bookings %}
+            <article class="card-immo p-6 flex flex-col xl:flex-row xl:items-center gap-6 hover:shadow-lg transition-default">
+                <div class="flex-1 space-y-2">
+                    <div class="flex flex-wrap gap-2">
+                        {% if b.status.value == 'confirmed' %}
+                            <span class="badge badge-success border-0">Confirmée</span>
+                        {% elseif b.status.value == 'pending' %}
+                            <span class="badge badge-warning border-0">En attente</span>
+                        {% elseif b.status.value == 'rejected' %}
+                            <span class="badge badge-ghost">Refusée</span>
+                        {% else %}
+                            <span class="badge badge-ghost">Annulée</span>
+                        {% endif %}
+                    </div>
+                    <p class="font-bold text-slate-900">{{ b.property.titre }}</p>
+                    <p class="text-sm text-slate-500">
+                        <i class="fa-regular fa-user text-primary mr-1"></i>{{ b.tenant.nom }} ({{ b.tenant.email }})
+                        · Propriétaire : {{ b.property.owner.nom }}
+                    </p>
+                    <p class="text-sm font-medium text-slate-600">
+                        <i class="fa-regular fa-calendar text-primary mr-1"></i>
+                        {{ b.dateDebut|date('d/m/Y') }} → {{ b.dateFin|date('d/m/Y') }}
+                        <span class="text-slate-400 font-normal">· {{ b.countNights }} nuit(s) · ~{{ b.estimatedTotal }} €</span>
+                    </p>
+                </div>
+                <div class="flex flex-wrap gap-2 shrink-0">
+                    {% if b.status.value == 'pending' %}
+                        <form method="post" action="{{ path('app_admin_booking_confirm', { id: b.id }) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('admin_booking_confirm_' ~ b.id) }}">
+                            <button type="submit" class="btn btn-sm btn-primary rounded-xl gap-1 shadow-sm hover:shadow-md transition-default">
+                                <i class="fa-solid fa-check-double"></i> Confirmer
+                            </button>
+                        </form>
+                        <form method="post" action="{{ path('app_admin_booking_reject', { id: b.id }) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('admin_booking_reject_' ~ b.id) }}">
+                            <button type="submit" class="btn btn-sm btn-outline btn-warning rounded-xl gap-1 border-amber-200 transition-default">
+                                <i class="fa-solid fa-xmark"></i> Refuser
+                            </button>
+                        </form>
+                    {% endif %}
+                    <form method="post" action="{{ path('app_admin_booking_delete', { id: b.id }) }}" onsubmit="return confirm('Supprimer cette réservation ?');">
+                        <input type="hidden" name="_token" value="{{ csrf_token('admin_booking_delete_' ~ b.id) }}">
+                        <button type="submit" class="btn btn-sm btn-outline btn-error rounded-xl gap-1 border-red-100 transition-default">
+                            <i class="fa-solid fa-trash"></i> Supprimer
+                        </button>
+                    </form>
+                </div>
+            </article>
+        {% else %}
+            <p class="text-slate-500">Aucune réservation.</p>
+        {% endfor %}
+    </div>
+{% endblock %}

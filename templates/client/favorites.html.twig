@@ -1,0 +1,52 @@
+{% extends 'layouts/dashboard.html.twig' %}
+{% block title %}Favoris{% endblock %}
+{% block dashboard_mobile_title %}Favoris{% endblock %}
+{% block dashboard_brand %}Locataire{% endblock %}
+
+{% block dashboard_sidebar %}
+    <a href="{{ path('app_client_dashboard') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-700 hover:bg-brand-50 hover:text-primary transition-default">
+        <i class="fa-solid fa-gauge-high w-5 text-center text-primary"></i> Accueil
+    </a>
+    <a href="{{ path('app_property_catalog') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-700 hover:bg-brand-50 hover:text-primary transition-default">
+        <i class="fa-solid fa-magnifying-glass w-5 text-center"></i> Recherche
+    </a>
+    <a href="{{ path('app_client_favorites') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 bg-brand-50 text-primary font-semibold">
+        <i class="fa-solid fa-heart w-5 text-center"></i> Favoris
+    </a>
+    <a href="{{ path('app_client_reservations') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-700 hover:bg-brand-50 hover:text-primary transition-default">
+        <i class="fa-solid fa-key w-5 text-center"></i> Mes réservations
+    </a>
+{% endblock %}
+
+{% block dashboard_main %}
+    <header class="mb-10">
+        <h1 class="text-3xl font-bold tracking-tight text-slate-900">Mes favoris</h1>
+        <p class="text-slate-500 mt-2">Biens enregistrés pour un futur projet locatif.</p>
+    </header>
+
+    <div class="grid gap-6 sm:grid-cols-2">
+        {% for f in favorites %}
+            <article class="card-immo overflow-hidden flex flex-col group hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300">
+                <a href="{{ path('app_property_show', { id: f.property.id }) }}" class="block aspect-[5/3] bg-slate-100 overflow-hidden">
+                    {% if f.property.image %}
+                        <img src="{{ f.property.image.photo }}" alt="" class="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+                    {% endif %}
+                </a>
+                <div class="p-5 flex flex-col gap-3 flex-1">
+                    <h2 class="font-bold text-slate-900 leading-snug"><a href="{{ path('app_property_show', { id: f.property.id }) }}" class="hover:text-primary transition-colors">{{ f.property.titre }}</a></h2>
+                    <p class="text-sm text-slate-500">{{ f.property.ville }}</p>
+                    <p class="text-primary font-bold text-lg">{{ f.property.prixParNuit }} € <span class="text-sm font-semibold text-slate-400">/ nuit</span></p>
+                    <form method="post" action="{{ path('app_client_favorite_toggle', { id: f.property.id }) }}" class="mt-auto">
+                        <input type="hidden" name="_token" value="{{ csrf_token('favorite_toggle_' ~ f.property.id) }}">
+                        <input type="hidden" name="_target" value="{{ app.request.requestUri }}">
+                        <button type="submit" class="btn btn-outline btn-error btn-sm rounded-xl w-full gap-2 border-red-100">
+                            <i class="fa-solid fa-heart-crack"></i> Retirer
+                        </button>
+                    </form>
+                </div>
+            </article>
+        {% else %}
+            <p class="text-slate-500 col-span-full">Aucun favori pour le moment. Explorez le <a href="{{ path('app_property_catalog') }}" class="link link-primary font-semibold">catalogue</a>.</p>
+        {% endfor %}
+    </div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends 'base.html.twig' %}
+{% block title %}Inscription{% endblock %}
+
+{% block body %}
+    <div class="min-h-[calc(100vh-5rem)] grid place-items-center px-4 py-12 bg-gradient-to-b from-brand-50/40 via-white to-white">
+        <div class="card-immo w-full max-w-lg p-8 sm:p-10 shadow-lg border-slate-100/90">
+            <div class="text-center space-y-3 mb-8">
+                <div class="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-white text-2xl shadow-soft">
+                    <i class="fa-solid fa-user-plus"></i>
+                </div>
+                <h1 class="text-2xl font-bold tracking-tight text-slate-900">Créer un compte</h1>
+                <p class="text-slate-500 text-sm">Rejoignez Immo en tant que locataire pour suivre vos favoris et locations.</p>
+            </div>
+
+            {{ form_start(registrationForm, { attr: { class: 'space-y-5' } }) }}
+            {{ form_errors(registrationForm) }}
+
+            {{ form_row(registrationForm.email, { label_attr: { class: 'label-text font-medium text-slate-700' } }) }}
+            {{ form_row(registrationForm.nom, { label_attr: { class: 'label-text font-medium text-slate-700' } }) }}
+            {{ form_row(registrationForm.telephone, { label_attr: { class: 'label-text font-medium text-slate-700' } }) }}
+            {{ form_row(registrationForm.adresse, { label_attr: { class: 'label-text font-medium text-slate-700' } }) }}
+            {{ form_row(registrationForm.plainPassword, { label_attr: { class: 'label-text font-medium text-slate-700' } }) }}
+
+            <button type="submit" class="btn btn-primary btn-block rounded-xl shadow-soft font-semibold text-base h-12 mt-2 transition-default hover:shadow-lg">
+                S’inscrire
+            </button>
+
+            {{ form_end(registrationForm) }}
+
+            <p class="text-center text-sm text-slate-500 mt-8">
+                Déjà membre ?
+                <a href="{{ path('app_login') }}" class="link link-primary font-semibold">Connexion</a>
+            </p>
+        </div>
+    </div>
+{% endblock %}

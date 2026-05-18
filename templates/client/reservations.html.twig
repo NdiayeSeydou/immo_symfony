@@ -1,0 +1,58 @@
+{% extends 'layouts/dashboard.html.twig' %}
+{% block title %}Mes réservations{% endblock %}
+{% block dashboard_mobile_title %}Réservations{% endblock %}
+{% block dashboard_brand %}Locataire{% endblock %}
+
+{% block dashboard_sidebar %}
+    <a href="{{ path('app_client_dashboard') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-700 hover:bg-brand-50 hover:text-primary transition-default">
+        <i class="fa-solid fa-gauge-high w-5 text-center text-primary"></i> Accueil
+    </a>
+    <a href="{{ path('app_property_catalog') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-700 hover:bg-brand-50 hover:text-primary transition-default">
+        <i class="fa-solid fa-magnifying-glass w-5 text-center"></i> Recherche
+    </a>
+    <a href="{{ path('app_client_favorites') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-700 hover:bg-brand-50 hover:text-primary transition-default">
+        <i class="fa-solid fa-heart w-5 text-center"></i> Favoris
+    </a>
+    <a href="{{ path('app_client_reservations') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 bg-brand-50 text-primary font-semibold">
+        <i class="fa-solid fa-key w-5 text-center"></i> Mes réservations
+    </a>
+{% endblock %}
+
+{% block dashboard_main %}
+    <header class="mb-10">
+        <h1 class="text-3xl font-bold tracking-tight text-slate-900">Mes réservations</h1>
+        <p class="text-slate-500 mt-2">Suivi de vos séjours et du statut de validation.</p>
+    </header>
+
+    <div class="space-y-4">
+        {% for b in bookings %}
+            <article class="card-immo p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4 hover:shadow-lg hover:-translate-y-0.5 transition-default">
+                <div>
+                    <div class="flex flex-wrap gap-2 mb-2">
+                        {% if b.status.value == 'confirmed' %}
+                            <span class="badge badge-success border-0">Confirmée</span>
+                        {% elseif b.status.value == 'pending' %}
+                            <span class="badge badge-warning border-0">En attente</span>
+                        {% elseif b.status.value == 'rejected' %}
+                            <span class="badge badge-ghost">Refusée</span>
+                        {% else %}
+                            <span class="badge badge-ghost">Annulée</span>
+                        {% endif %}
+                    </div>
+                    <h2 class="font-bold text-lg text-slate-900">{{ b.property.titre }}</h2>
+                    <p class="text-sm text-slate-500 mt-1">{{ b.property.ville }} · {{ b.property.prixParNuit }} €/nuit</p>
+                    <p class="text-sm font-medium text-slate-600 mt-2 flex items-center gap-2">
+                        <i class="fa-regular fa-calendar text-primary"></i>
+                        {{ b.dateDebut|date('d/m/Y') }} — {{ b.dateFin|date('d/m/Y') }}
+                        <span class="text-slate-400 font-normal">· {{ b.countNights }} nuit(s) · ~{{ b.estimatedTotal }} €</span>
+                    </p>
+                </div>
+                <a href="{{ path('app_property_show', { id: b.property.id }) }}" class="btn btn-outline btn-primary rounded-xl btn-sm gap-2 self-start md:self-center border-slate-200 transition-default">
+                    <i class="fa-solid fa-house-chimney"></i> Voir le bien
+                </a>
+            </article>
+        {% else %}
+            <p class="text-slate-500">Aucune réservation. Parcourez le <a href="{{ path('app_property_catalog') }}" class="link link-primary font-semibold">catalogue</a>.</p>
+        {% endfor %}
+    </div>
+{% endblock %}
